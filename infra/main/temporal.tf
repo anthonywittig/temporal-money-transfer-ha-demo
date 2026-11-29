@@ -112,8 +112,15 @@ resource "temporalcloud_apikey" "failover" {
 
 # Disables passive poller forwarding (Active/Hot-Passive). Idempotent; reruns if the
 # namespace is recreated. Uses TEMPORAL_CLOUD_API_KEY from the environment.
+# The script waits for the namespace to be active; it also runs after the search attributes and
+# tags so those namespace updates don't compete with it.
 resource "terraform_data" "ha_settings" {
   triggers_replace = [local.namespace_id]
+
+  depends_on = [
+    temporalcloud_namespace_search_attribute.cross_region,
+    temporalcloud_namespace_tags.ns,
+  ]
 
   provisioner "local-exec" {
     command = "${path.module}/../../scripts/ha-settings.sh ${local.namespace_id}"

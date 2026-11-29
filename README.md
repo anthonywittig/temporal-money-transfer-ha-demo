@@ -57,7 +57,7 @@ After a failover, the roles swap: central becomes busy, east goes on standby, an
 - [`gcloud`](https://cloud.google.com/sdk/docs/install) logged in (`gcloud auth login` and `gcloud auth application-default login`)
 - [`terraform`](https://developer.hashicorp.com/terraform/install) 1.6 or newer
 - [`temporal`](https://docs.temporal.io/cli) CLI with the cloud extension (`temporal cloud`)
-- Docker, `kubectl` and `gke-gcloud-auth-plugin`
+- Docker, `kubectl`, `gke-gcloud-auth-plugin` and `jq`
 - .NET SDK 9 and Node.js 22 (see `.tool-versions`)
 
 ## Secrets
