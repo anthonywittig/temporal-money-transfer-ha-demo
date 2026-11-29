@@ -15,7 +15,7 @@ public class ActivityTests
         var withdraw = await env.RunAsync(() => activities.Withdraw(new StepInput("t1", "alice", 1m)));
         var deposit = await env.RunAsync(() => activities.Deposit(new StepInput("t1", "bob", 1m)));
 
-        Assert.Equal((Names.Withdraw, "gcp-us-east4"), (withdraw.Step, withdraw.Region));
-        Assert.Equal((Names.Deposit, "gcp-us-east4"), (deposit.Step, deposit.Region));
+        Assert.Equal(("Withdraw", "gcp-us-east4"), (withdraw.Step, withdraw.Region));
+        Assert.Equal(("Deposit", "gcp-us-east4"), (deposit.Step, deposit.Region));
     }
 }

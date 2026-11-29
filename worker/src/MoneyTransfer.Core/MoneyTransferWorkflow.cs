@@ -3,7 +3,7 @@ using Temporalio.Workflows;
 
 namespace MoneyTransfer.Core;
 
-[Workflow(Names.Workflow)]
+[Workflow("MoneyTransfer")]
 public class MoneyTransferWorkflow
 {
     private static readonly ActivityOptions StepOptions = new()
@@ -28,7 +28,7 @@ public class MoneyTransferWorkflow
             StepOptions);
         Workflow.UpsertTypedSearchAttributes(TransferSearchAttributes.WithdrawRegion.ValueSet(withdraw.Region));
 
-        await Workflow.DelayAsync(Names.PostWithdrawDelay);
+        await Workflow.DelayAsync(TimeSpan.FromSeconds(10));
 
         var deposit = await Workflow.ExecuteActivityAsync(
             (TransferActivities a) => a.Deposit(new StepInput(input.TransferId, input.ToAccount, input.Amount)),
