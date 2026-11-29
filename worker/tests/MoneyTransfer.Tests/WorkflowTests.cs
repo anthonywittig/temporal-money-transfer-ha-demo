@@ -30,8 +30,8 @@ public class WorkflowTests
             var result = await handle.GetResultAsync();
 
             Assert.Equal("t1", result.TransferId);
-            Assert.Equal(Names.Withdraw, result.Withdraw.Step);
-            Assert.Equal(Names.Deposit, result.Deposit.Step);
+            Assert.Equal("Withdraw", result.Withdraw.Step);
+            Assert.Equal("Deposit", result.Deposit.Step);
             Assert.Equal("region-a", result.Withdraw.Region);
             Assert.Equal("region-a", result.Deposit.Region);
             Assert.False((await handle.DescribeAsync()).TypedSearchAttributes.Get(TransferSearchAttributes.CrossRegion));
@@ -64,7 +64,7 @@ public class WorkflowTests
                 .Where(e => e.EventType == EventType.TimerStarted)
                 .Select(e => e.TimerStartedEventAttributes.StartToFireTimeout.ToTimeSpan())
                 .ToList();
-            Assert.Equal(new[] { Names.PostWithdrawDelay }, timers);
+            Assert.Equal(new[] { TimeSpan.FromSeconds(10) }, timers);
         });
     }
 

@@ -9,11 +9,11 @@ public class TransferActivities(string region)
 {
     public string Region { get; } = region;
 
-    [Activity(Names.Withdraw)]
-    public StepResult Withdraw(StepInput input) => Run(Names.Withdraw, input);
+    [Activity("Withdraw")]
+    public StepResult Withdraw(StepInput input) => Run("Withdraw", input);
 
-    [Activity(Names.Deposit)]
-    public StepResult Deposit(StepInput input) => Run(Names.Deposit, input);
+    [Activity("Deposit")]
+    public StepResult Deposit(StepInput input) => Run("Deposit", input);
 
     private StepResult Run(string step, StepInput input)
     {

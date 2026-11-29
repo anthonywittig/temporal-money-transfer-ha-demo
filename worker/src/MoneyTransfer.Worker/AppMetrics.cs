@@ -18,7 +18,7 @@ public static class AppMetrics
         {
             ["namespace"] = ns,
             ["task_queue"] = taskQueue,
-            ["workflow_type"] = Names.Workflow,
+            ["workflow_type"] = "MoneyTransfer",
         });
         foreach (var (name, description) in new[]
                  {
@@ -29,7 +29,7 @@ public static class AppMetrics
             workflowMeter.CreateCounter<long>(name, description: description).Add(0);
         }
 
-        foreach (var (activityType, step) in new[] { (Names.Withdraw, "withdraw"), (Names.Deposit, "deposit") })
+        foreach (var (activityType, step) in new[] { ("Withdraw", "withdraw"), ("Deposit", "deposit") })
         {
             runtime.MetricMeter
                 .WithTags(new Dictionary<string, object>

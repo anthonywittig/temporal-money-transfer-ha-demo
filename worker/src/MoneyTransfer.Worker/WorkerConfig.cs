@@ -57,7 +57,7 @@ public record WorkerConfig(
             string.IsNullOrWhiteSpace(apiKey) ? null : apiKey,
             UseTls: !insecure,
             region,
-            string.IsNullOrWhiteSpace(taskQueue) ? Names.DefaultTaskQueue : taskQueue,
+            string.IsNullOrWhiteSpace(taskQueue) ? "money-transfer" : taskQueue,
             port,
             metricsPort,
             logLevel);

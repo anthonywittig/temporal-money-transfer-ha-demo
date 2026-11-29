@@ -25,16 +25,6 @@ public record TransferResult(
     [property: JsonPropertyName("withdraw")] StepResult Withdraw,
     [property: JsonPropertyName("deposit")] StepResult Deposit);
 
-public static class Names
-{
-    public const string Workflow = "MoneyTransfer";
-    public const string Withdraw = "Withdraw";
-    public const string Deposit = "Deposit";
-    public const string DefaultTaskQueue = "money-transfer";
-    /// <summary>Pause between the withdraw and the deposit, long enough for a failover to land in between.</summary>
-    public static readonly TimeSpan PostWithdrawDelay = TimeSpan.FromSeconds(10);
-}
-
 /// <summary>
 /// App metric names and descriptions. Every caller must use these so the workflow, the activities
 /// and the startup pre-registration all create the identical instrument (same name, description
