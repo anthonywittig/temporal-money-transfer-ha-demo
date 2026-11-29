@@ -4,19 +4,21 @@
 
 ## Before you go on (T–15 min)
 
-- [ ] `temporal cloud namespace ha get ...` shows one active region, the replica **Activated**, and passive poller forwarding **disabled**
+- [ ] `temporal cloud namespace ha get ...` shows one active region and `PassivePollerForwarding disabled`
 - [ ] `kubectl get pods -n ha-demo` is Ready in **both** clusters
-- [ ] Dashboard is up. The badge shows the region you want to start from, and the failover button is enabled.
-- [ ] If the active region isn't the one you want to start from, fail over now and wait for it to complete
-- [ ] Start 10 transfers as a smoke test and watch them complete (about 10s, with holds of 1–10s)
+- [ ] Dashboard is up. Both region cards say **replication: healthy**, and the failover button is enabled.
+- [ ] The badge shows the region you want to start from. If it doesn't, fail over now and wait about 90s for it to complete.
+- [ ] Start 10 transfers as a smoke test. They finish in about 20s: 10s of starts, plus the 10s pause.
+- [ ] Finish rehearsing at least **10 minutes** before you go on. The chart and the Crossed regions count cover the last 10 minutes, so earlier runs would still be on screen.
+- [ ] Set **Transfers** to **130**.
 
 ## 1. Set the scene (2 min)
 
-> "Here's a money transfer workflow: a hold, withdraw, another hold, then deposit. Each transfer in a batch gets a different total hold, split evenly between the two waits: 1 second for the first, 2 for the second, and so on, so both steps run as a steady stream instead of all at once. The workflow ID carries the hold: `transfer-<seconds>-<uuid>`. It runs on Temporal Cloud in **two GCP regions**, us-east4 and us-central1. The namespace is replicated asynchronously from the active region to the replica."
+> "Here's a money transfer workflow: withdraw, a 10-second pause, then deposit. It runs on Temporal Cloud in **two GCP regions**, us-east4 and us-central1. The namespace is replicated asynchronously from the active region to the replica."
 
 Point at the region cards:
 
-> "We run identical .NET workers in a GKE cluster in **each** region. This is the *Active/Hot-Passive* pattern. The central workers are connected and warm, but Temporal only hands tasks to the region that's active. That's the *passive poller forwarding = disabled* setting."
+> "We run identical .NET workers in a GKE cluster in **each** region. This is the *Active/Hot-Passive* pattern. The standby workers are connected and warm, but Temporal only hands tasks to the region that's active. That's the *passive poller forwarding = disabled* setting."
 
 ## 2. Automatic vs manual failover (2 min, talk only)
 
@@ -26,39 +28,30 @@ Point at the region cards:
 
 ## 3. Load (1 min)
 
-Click **Start transfers** with 100, then go straight to section 4. Talk over the load while the failover runs.
+Click **Start transfers**.
 
-> "A hundred transfers. Transfer *n* waits *n*/2 seconds, withdraws, waits another *n*/2, then deposits. So withdraws arrive about two per second and deposits about one per second."
+> "The dashboard starts one transfer per second, 130 in all. Each one withdraws right away and deposits 10 seconds later, so we get a steady stream of about two steps per second."
 
-Point at the dashed (withdraw) and solid (deposit) east lines, and at the in-flight count counting down from 100.
-
-**Timing:** after you click Fail over, the badge flips to the new region in about 45s, and the failover operation reports done at about 95s (the badge's amber "in progress" text clears then). Transfer *n* withdraws at about *n*/2 seconds and deposits at about *n* seconds. If you click right after Start, with the switch landing at about 45s:
-
-| Transfers | Withdraw | Deposit |
-|---|---|---|
-| 1–45 | east | east |
-| 46–90 | east | **central**: these are the ones that cross mid-transfer |
-| 91–100 | central | central |
-
-Waiting before you click shifts the boundaries up: about 1 transfer per second of delay for the deposit boundary, 2 for the withdraw boundary. Steps that come due during the switch itself wait a few seconds and then run in central. The batch drains about 100s after Start.
-
-*The 45s switch time was measured with the earlier fixed hold. Check these boundaries on a dry run.*
+Point at the chart line for the active region (us-east4 is green, us-central1 is blue) as it climbs to a flat plateau, and at the in-flight count.
 
 ## 4. Fail over (2 min)
 
-Right after starting the batch, click **Fail over to gcp-us-central1**. There is no confirmation dialog: the failover starts on the click.
+When the line has been flat for a few seconds, about **30s after Start**, click **Fail over to gcp-us-central1**. There's no confirmation dialog: the failover starts on the click.
 
-> "The badge goes amber while the failover runs. Temporal tries a graceful handoff first, draining replication and then switching."
+> "The badge goes amber while the failover runs. Temporal tries a graceful handoff first: it drains replication, then switches."
 
 Watch for:
-- The badge flips to **gcp-us-central1**
-- On the steps chart (solid = deposit, dashed = withdraw), **both east lines drop to zero and both central lines pick up** the rest of the stream. Those are the warm workers taking over with no restart and no config change.
-- Two amber dotted lines on the chart: **failover started** when Temporal begins the failover, and **failover completed** when it finishes. The badge flips to the new region in between.
-- In-flight count keeps counting down to 0
+- An amber **failover started** line on the chart, right at the click.
+- The east line drops to zero and the central line picks up the stream at the same rate. Those are the warm workers taking over, with no restart and no config change.
+- The badge flips to **gcp-us-central1**, about 45–50s after the click.
+- An amber **failover completed** line, about 85s after the click. Central is still processing at full rate when it lands.
+- The in-flight count drains, and **Crossed regions** shows the transfers that withdrew in east and deposited in central, about 9 per failover.
+
+**Timing (measured):** the batch keeps starting transfers until about 130s and drains about 10s later. The chart trails real time by 15–30s, since Managed Prometheus data arrives late and the chart averages over 10s. So the lines move a little after the badge does.
 
 ## 5. Prove it (2 min)
 
-In the Temporal Cloud UI, open a transfer from the crossing group, for example `transfer-70-…`, and show the result:
+Click the **Crossed regions** number. It opens the Temporal Cloud UI filtered to `CrossRegion = true`. Open any of those transfers and show the result:
 
 ```json
 { "withdraw": { "region": "gcp-us-east4" }, "deposit": { "region": "gcp-us-central1" } }
@@ -66,17 +59,20 @@ In the Temporal Cloud UI, open a transfer from the crossing group, for example `
 
 > "Started in one region, finished in the other. One withdraw, one deposit. Nothing lost, nothing doubled, and nobody touched the workers."
 
-For contrast, `transfer-20-…` did both steps in `gcp-us-east4`, and `transfer-95-…` did both in `gcp-us-central1`.
+The workflow records the regions as search attributes, so in the UI you can also filter by `WithdrawRegion = "gcp-us-east4" AND DepositRegion = "gcp-us-central1"`.
 
 ## 6. And back (1 min, optional)
 
-Start another batch of 100 and right away click **Fail over to gcp-us-east4**. It's the same button in the other direction, and it's also how you reset the demo.
+Start another batch, wait about 30s, and click **Fail over to gcp-us-east4**. It's the same button in the other direction, and it's also how you reset the demo.
+
+If you'd rather fail over from the Temporal Cloud UI (Namespace → Trigger a failover), the dashboard still draws the amber lines, as long as `TEMPORAL_AUDIT_API_KEY` is set in `dashboard/.env`.
 
 ## If something goes wrong
 
 | Symptom | Do |
 |---|---|
-| Failover button disabled ("replica not ready") | The replica is still syncing. Talk through slides and check again in a minute. |
+| Failover button disabled ("replica … is not ready") | The replica is still syncing, which is common right after the namespace is created. Talk through slides and check again in a minute. |
 | Button errors out | Fail over from the terminal: `temporal cloud namespace ha failover --namespace $NS --region <target>`. It asks you to confirm; add `--auto-confirm` to skip the prompt in scripts. |
-| Charts empty or lagging | GMP lags 15–30s. Narrate from the badge and the in-flight count. |
-| A pod is crash-looping | `kubectl -n ha-demo logs deploy/money-transfer-worker`. Standby pods log nothing after startup. Their polls are refused quietly. |
+| Chart empty or lagging | Managed Prometheus lags 15–30s. Narrate from the badge and the in-flight count. |
+| No amber lines after a Cloud UI failover | `TEMPORAL_AUDIT_API_KEY` isn't set. Failovers from the dashboard button still get their lines. |
+| A pod is crash-looping | `kubectl -n ha-demo logs deploy/money-transfer-worker`. Standby pods log nothing after startup; their polls are refused quietly. |
