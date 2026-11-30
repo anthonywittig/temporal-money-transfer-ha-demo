@@ -1,3 +1,5 @@
+> **This repository has moved to [temporal-sa/temporal-demo-ha-failover-gcp](https://github.com/temporal-sa/temporal-demo-ha-failover-gcp).** This copy is no longer maintained.
+
 # Temporal Money Transfer: HA / DR Demo
 
 Money transfers that keep running while a **Temporal Cloud** Namespace fails over between two **GCP** regions.
