@@ -79,8 +79,9 @@ export STATE_BUCKET=$(terraform -chdir=infra/bootstrap output -raw state_bucket)
 
 # 2. Temporal Cloud namespace, service accounts and keys, VPC + Cloud NAT, Artifact Registry,
 #    GKE clusters (also runs scripts/ha-settings.sh to disable passive poller forwarding).
-#    Optional: copy infra/main/terraform.example.tfvars to terraform.tfvars (git-ignored) to set
-#    namespace_name (pick a unique one in a shared account), namespace_tags, or regions.
+#    First copy infra/main/terraform.example.tfvars to infra/main/terraform.tfvars (git-ignored)
+#    and set namespace_name (required, unique in the Temporal Cloud account, e.g. your initials
+#    plus "-ha-demo"). Optionally set namespace_tags (e.g. an owner) or regions.
 #    Regions can't be changed after the namespace exists.
 terraform -chdir=infra/main init -backend-config="bucket=$STATE_BUCKET"
 terraform -chdir=infra/main apply -var project_id=$PROJECT_ID
@@ -121,3 +122,11 @@ terraform -chdir=infra/bootstrap destroy -var project_id=$PROJECT_ID
 ```
 
 This removes the clusters, namespace, service accounts, keys, registry and state bucket.
+
+## Status and maintainers
+
+This is a demo maintained by Temporal Solution Architects. It shows the HA failover behavior; it is not a production reference architecture. Questions and fixes are welcome as issues or pull requests.
+
+## License
+
+[MIT](LICENSE)
