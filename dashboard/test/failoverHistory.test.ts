@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseFailoverAuditLogs, type AsyncOperation, type AuditLog, type CloudOps } from '../server/cloudOps.js';
 import { FailoverHistory, namespaceName } from '../server/failoverHistory.js';
 
-const NS = 'ajw-ha-demo';
+const NS = 'my-ha-demo';
 
 describe('parseFailoverAuditLogs', () => {
   it('keeps only FailoverNamespace entries for this namespace, oldest first', () => {
@@ -39,6 +39,6 @@ describe('FailoverHistory', () => {
   });
 
   it('derives the namespace name from the namespace id', () => {
-    expect(namespaceName('ajw-2026-11-ha-demo.sdvdw')).toBe('ajw-2026-11-ha-demo');
+    expect(namespaceName('my-ha-demo.acct1')).toBe('my-ha-demo');
   });
 });

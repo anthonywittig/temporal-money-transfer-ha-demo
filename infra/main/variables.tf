@@ -5,8 +5,7 @@ variable "project_id" {
 
 variable "namespace_name" {
   type        = string
-  default     = "ha-money-transfer"
-  description = "Temporal Cloud namespace name (the account suffix is added by Temporal)"
+  description = "Temporal Cloud namespace name, unique in the account, e.g. \"jd-ha-demo\" (the account suffix is added by Temporal)"
 }
 
 variable "primary_region" {
